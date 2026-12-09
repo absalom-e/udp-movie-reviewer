@@ -21,6 +21,8 @@ Este proyecto usó IA de forma consultiva, según la sección 10 de la pauta de 
 | 2026-11-11 | @tilin67-67 | ChatGPT (GPT-6) | Arreglo del login y validación descriptiva por campo en formularios | [2026-11-11_tilin67-67_forms-arregloapi.md](2026-11-11_tilin67-67_forms-arregloapi.md) |
 | 2026-11-11 | @tilin67-67 | ChatGPT (GPT-6) | Separación del acceso a la sesión del menú mediante js/menu.js y la capa API | [2026-11-11_tilin67-67_sacaracceso-localstorage.md](2026-11-11_tilin67-67_sacaracceso-localstorage.md) |
 | 2026-11-11 | @absalom-e | Antigravity (Gemini) | Dashboard de reseñas del usuario en inicio | [2026-11-11_absalom-e_dashboard-resenas-usuario.md](2026-11-11_absalom-e_dashboard-resenas-usuario.md) |
+| 2026-12-09 | @tilin67-67 | ChatGPT (GPT-6.2 en alto) | Backend del Hito 1: servidor Express, variables de entorno y CORS | [2026-12-09_tilin67-67_hito1-backend.md](2026-12-09_tilin67-67_hito1-backend.md) |
+| 2026-12-09 | @tilin67-67 | ChatGPT (GPT-6.2 en alto) | Base de datos con Sequelize y SQLite: modelos, relaciones y script de siembra | [2026-12-09_tilin67-67_modelos-siembra.md](2026-12-09_tilin67-67_modelos-siembra.md) |
 
 ## Archivos con código asistido por IA
 
@@ -49,3 +51,16 @@ Este proyecto usó IA de forma consultiva, según la sección 10 de la pauta de 
 | `htmls/Cre.html` | [2026-11-09_absalom-e_login-registro-alpine.md](2026-11-09_absalom-e_login-registro-alpine.md), [2026-11-11_tilin67-67_forms-arregloapi.md](2026-11-11_tilin67-67_forms-arregloapi.md)  |
 | `htmls/index.html` | [2026-11-10_absalom-e_menu-sesion-logout.md](2026-11-10_absalom-e_menu-sesion-logout.md), 
 | `htmls/index.html` | [2026-11-11_absalom-e_dashboard-resenas-usuario.md](2026-11-11_absalom-e_dashboard-resenas-usuario.md), 
+
+## Archivos con código asistido por IA (backend, Entrega 3)
+
+| Archivo | Registro |
+|---|---|
+| `backend/src/app.js` | [2026-12-09_tilin67-67_hito1-backend.md](2026-12-09_tilin67-67_hito1-backend.md) |
+| `backend/src/servidor.js` | [2026-12-09_tilin67-67_hito1-backend.md](2026-12-09_tilin67-67_hito1-backend.md) (versión inicial) y [2026-12-09_tilin67-67_modelos-siembra.md](2026-12-09_tilin67-67_modelos-siembra.md) (conexión con la base de datos) |
+| `backend/src/db.js` | [2026-12-09_tilin67-67_modelos-siembra.md](2026-12-09_tilin67-67_modelos-siembra.md) |
+| `backend/src/modelos/Usuario.js` | [2026-12-09_tilin67-67_modelos-siembra.md](2026-12-09_tilin67-67_modelos-siembra.md) |
+| `backend/src/modelos/Pelicula.js` | [2026-12-09_tilin67-67_modelos-siembra.md](2026-12-09_tilin67-67_modelos-siembra.md) |
+| `backend/src/modelos/Resena.js` | [2026-12-09_tilin67-67_modelos-siembra.md](2026-12-09_tilin67-67_modelos-siembra.md) |
+| `backend/src/modelos/index.js` | [2026-12-09_tilin67-67_modelos-siembra.md](2026-12-09_tilin67-67_modelos-siembra.md) |
+| `backend/scripts/sembrar.js` | [2026-12-09_tilin67-67_modelos-siembra.md](2026-12-09_tilin67-67_modelos-siembra.md) |
