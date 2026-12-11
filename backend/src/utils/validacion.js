@@ -92,3 +92,51 @@ export function normalizarGenero(texto) {
         .replace(/[.\s]+$/, '');
 }
 // [IA] fin
+
+// [IA] inicio · ia/2026-12-11_absalom-e_crud-resenas.md
+
+export function validarResena(datos, { exigirPeliculaId = true } = {}) {
+    const body = datos ?? {};
+    const errores = {};
+
+    let peliculaId = null;
+    if (exigirPeliculaId) {
+        peliculaId = parsearId(body.peliculaId);
+        if (!peliculaId) {
+            errores.peliculaId = 'La película es obligatoria y debe ser un ID válido.';
+        }
+    }
+
+    const calificacionInvalida =
+        body.calificacion === '' ||
+        body.calificacion === null ||
+        body.calificacion === undefined ||
+        typeof body.calificacion === 'boolean';
+    const calificacion = Number(body.calificacion);
+
+    if (
+        calificacionInvalida ||
+        !Number.isFinite(calificacion) ||
+        calificacion < 0 ||
+        calificacion > 10
+    ) {
+        errores.calificacion = 'La calificación debe ser un número entre 0 y 10.';
+    }
+
+    const comentario = typeof body.comentario === 'string' ? body.comentario.trim() : '';
+    if (!comentario) {
+        errores.comentario = 'El comentario es obligatorio.';
+    }
+
+    if (Object.keys(errores).length > 0) {
+        return { errores, datosLimpios: null };
+    }
+
+    const datosLimpios = { calificacion, comentario };
+    if (exigirPeliculaId) {
+        datosLimpios.peliculaId = peliculaId;
+    }
+
+    return { errores: null, datosLimpios };
+}
+// [IA] fin

@@ -7,6 +7,10 @@ import cors from 'cors';
 import rutasGeneros from './rutas/generos.js';
 // [IA] fin
 
+// [IA] inicio · ia/2026-12-11_absalom-e_crud-resenas.md
+import rutasResenas from './rutas/resenas.js';
+// [IA] fin
+
 // [IA] inicio · ia/2026-12-10_absalom-e_arquitectura-errores.md
 import { rutaNoEncontrada, manejarErrores } from './middlewares/errores.js';
 // [IA] fin
@@ -47,6 +51,10 @@ app.use('/api/peliculas', rutasPeliculas);
 
 // [IA] inicio · ia/2026-12-11_absalom-e_listados-generos.md
 app.use('/api/generos', rutasGeneros);
+// [IA] fin
+
+// [IA] inicio · ia/2026-12-11_absalom-e_crud-resenas.md
+app.use('/api/resenas', rutasResenas);
 // [IA] fin
 
 // [IA] inicio · ia/2026-12-10_absalom-e_arquitectura-errores.md

@@ -212,4 +212,106 @@ GET {{api}}/peliculas?pagina=0&limite=100
 ### Orden desconocido (esperado: 400)
 GET {{api}}/peliculas?orden=invalido
 
+# ==========================================================
+# 5. RESEÑAS (CRUD, PERMISOS DE AUTORÍA Y RUTA ANIDADA)
+# ==========================================================
+
+### Listar todas las reseñas (esperado: 200, con campo "autor")
+GET {{api}}/resenas
+
+### Filtrar reseñas por peliculaId (esperado: 200)
+GET {{api}}/resenas?peliculaId=1
+
+### Ruta anidada: reseñas de una película existente (esperado: 200)
+GET {{api}}/peliculas/1/resenas
+
+### Ruta anidada: película inexistente (esperado: 404)
+GET {{api}}/peliculas/9999/resenas
+
+### Login de segundo usuario (Anton Ego) para probar 403 en reseña ajena (esperado: 200)
+# @name loginOtroUsuario
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{
+  "correo": "A.Ego@LaCritique.fr",
+  "clave": "12345678"
+}
+
+### Crear reseña sin token (esperado: 401)
+POST {{api}}/resenas
+Content-Type: application/json
+
+{
+  "peliculaId": 1,
+  "calificacion": 8,
+  "comentario": "Sin sesión"
+}
+
+### Crear reseña con datos inválidos (esperado: 422)
+POST {{api}}/resenas
+Authorization: Bearer {{loginNormal.response.body.data.token}}
+Content-Type: application/json
+
+{
+  "peliculaId": 1,
+  "calificacion": 15,
+  "comentario": ""
+}
+
+### Crear reseña en película inexistente (esperado: 404)
+POST {{api}}/resenas
+Authorization: Bearer {{loginNormal.response.body.data.token}}
+Content-Type: application/json
+
+{
+  "peliculaId": 9999,
+  "calificacion": 8,
+  "comentario": "No existe la película"
+}
+
+### Crear reseña válida como Usuario Normal; ignora autor falso del body (esperado: 201)
+# @name crearResena
+POST {{api}}/resenas
+Authorization: Bearer {{loginNormal.response.body.data.token}}
+Content-Type: application/json
+
+{
+  "peliculaId": 1,
+  "autor": "Anton Ego",
+  "calificacion": 8.5,
+  "comentario": "Reseña de prueba creada por Usuario Normal."
+}
+
+### Intentar editar reseña ajena con Anton Ego (esperado: 403)
+PUT {{api}}/resenas/{{crearResena.response.body.data.id}}
+Authorization: Bearer {{loginOtroUsuario.response.body.data.token}}
+Content-Type: application/json
+
+{
+  "calificacion": 1,
+  "comentario": "Intento de edición ajena"
+}
+
+### Editar la reseña con su propio autor (esperado: 200)
+PUT {{api}}/resenas/{{crearResena.response.body.data.id}}
+Authorization: Bearer {{loginNormal.response.body.data.token}}
+Content-Type: application/json
+
+{
+  "calificacion": 9.2,
+  "comentario": "Reseña editada por su autor."
+}
+
+### Intentar borrar reseña ajena con Anton Ego (esperado: 403)
+DELETE {{api}}/resenas/{{crearResena.response.body.data.id}}
+Authorization: Bearer {{loginOtroUsuario.response.body.data.token}}
+
+### Borrar la reseña con su autor o con admin (esperado: 204 sin cuerpo)
+DELETE {{api}}/resenas/{{crearResena.response.body.data.id}}
+Authorization: Bearer {{loginNormal.response.body.data.token}}
+
+### Verificar que la reseña eliminada ya no existe (esperado: 404)
+GET {{api}}/resenas/{{crearResena.response.body.data.id}}
+
 # [IA] fin
