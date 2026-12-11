@@ -3,6 +3,10 @@ import express from 'express';
 import cors from 'cors';
 // [IA] fin
 
+// [IA] inicio · ia/2026-12-11_absalom-e_listados-generos.md
+import rutasGeneros from './rutas/generos.js';
+// [IA] fin
+
 // [IA] inicio · ia/2026-12-10_absalom-e_arquitectura-errores.md
 import { rutaNoEncontrada, manejarErrores } from './middlewares/errores.js';
 // [IA] fin
@@ -39,6 +43,10 @@ app.use('/api', rutasAuth);
 
 // [IA] inicio · ia/2026-12-11_absalom-e_crud-peliculas.md
 app.use('/api/peliculas', rutasPeliculas);
+// [IA] fin
+
+// [IA] inicio · ia/2026-12-11_absalom-e_listados-generos.md
+app.use('/api/generos', rutasGeneros);
 // [IA] fin
 
 // [IA] inicio · ia/2026-12-10_absalom-e_arquitectura-errores.md

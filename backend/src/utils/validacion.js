@@ -81,3 +81,14 @@ export function validarPelicula(datos) {
     };
 }
 // [IA] fin
+
+// [IA] inicio · ia/2026-12-11_absalom-e_listados-generos.md
+export function normalizarGenero(texto) {
+    return String(texto ?? '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .trim()
+        .replace(/[.\s]+$/, '');
+}
+// [IA] fin

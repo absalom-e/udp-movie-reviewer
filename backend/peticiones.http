@@ -189,4 +189,27 @@ POST {{api}}/auth/login
 Content-Type: application/json
 
 { "correo": "roto"
+
+# ==========================================================
+# 4. LISTADOS REALES, GÉNEROS Y PAGINACIÓN
+# ==========================================================
+
+### Listar géneros únicos normalizados y ordenados (esperado: 200)
+GET {{api}}/generos
+
+### Buscar películas por título o director (esperado: 200, meta.total reducido)
+GET {{api}}/peliculas?busqueda=Sonic
+
+### Filtrar por género ignorando tildes/punto final y ordenar por calificación (esperado: 200)
+GET {{api}}/peliculas?genero=Ciencia%20Ficcion&orden=rating_desc
+
+### Paginación real en servidor: página 2 con límite 3 (esperado: 200, 3 items, meta.total=10)
+GET {{api}}/peliculas?orden=az&pagina=2&limite=3
+
+### Parámetros de consulta inválidos (esperado: 400)
+GET {{api}}/peliculas?pagina=0&limite=100
+
+### Orden desconocido (esperado: 400)
+GET {{api}}/peliculas?orden=invalido
+
 # [IA] fin
