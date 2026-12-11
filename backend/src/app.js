@@ -11,6 +11,10 @@ import { rutaNoEncontrada, manejarErrores } from './middlewares/errores.js';
 import rutasAuth from './rutas/auth.js';
 // [IA] fin
 
+// [IA] inicio · ia/2026-12-11_absalom-e_crud-peliculas.md
+import rutasPeliculas from './rutas/peliculas.js';
+// [IA] fin
+
 // [IA] inicio · ia/2026-12-09_tilin67-67_hito1-backend.md
 const app = express();
 
@@ -31,6 +35,10 @@ app.get('/api/estado', (req, res) => {
 
 // [IA] inicio · ia/2026-12-11_absalom-e_autenticacion-jwt.md
 app.use('/api', rutasAuth);
+// [IA] fin
+
+// [IA] inicio · ia/2026-12-11_absalom-e_crud-peliculas.md
+app.use('/api/peliculas', rutasPeliculas);
 // [IA] fin
 
 // [IA] inicio · ia/2026-12-10_absalom-e_arquitectura-errores.md
