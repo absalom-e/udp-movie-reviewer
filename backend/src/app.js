@@ -7,6 +7,10 @@ import cors from 'cors';
 import { rutaNoEncontrada, manejarErrores } from './middlewares/errores.js';
 // [IA] fin
 
+// [IA] inicio · ia/2026-12-11_absalom-e_autenticacion-jwt.md
+import rutasAuth from './rutas/auth.js';
+// [IA] fin
+
 // [IA] inicio · ia/2026-12-09_tilin67-67_hito1-backend.md
 const app = express();
 
@@ -23,6 +27,10 @@ app.get('/api/estado', (req, res) => {
         }
     });
 });
+// [IA] fin
+
+// [IA] inicio · ia/2026-12-11_absalom-e_autenticacion-jwt.md
+app.use('/api', rutasAuth);
 // [IA] fin
 
 // [IA] inicio · ia/2026-12-10_absalom-e_arquitectura-errores.md
