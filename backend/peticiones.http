@@ -1,0 +1,317 @@
+# [IA] inicio · ia/2026-12-11_absalom-e_peticiones-http.md
+@api = http://localhost:3000/api
+
+# ==========================================================
+# 1. AUTENTICACIÓN Y USUARIOS
+# ==========================================================
+
+### Registro inválido: campos vacíos/cortos (esperado: 422 con errores por campo)
+POST {{api}}/auth/registro
+Content-Type: application/json
+
+{
+  "nombre": "",
+  "correo": "correo-invalido",
+  "clave": "123"
+}
+
+### Registro válido: ignora rol enviado por cliente y fuerza "usuario" (esperado: 201, sin claveHash)
+# Nota: si ya registraste este correo antes, cambia el correo o re-siembra con npm run sembrar
+POST {{api}}/auth/registro
+Content-Type: application/json
+
+{
+  "nombre": "Usuario Prueba HTTP",
+  "correo": "PruebaHTTP@Cubes.cl",
+  "clave": "clave12345",
+  "rol": "administrador"
+}
+
+### Registro con correo repetido y distinto casing (esperado: 409)
+POST {{api}}/auth/registro
+Content-Type: application/json
+
+{
+  "nombre": "Duplicado",
+  "correo": "pruebahttp@cubes.cl",
+  "clave": "clave12345"
+}
+
+### Login con contraseña incorrecta (esperado: 401)
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{
+  "correo": "U.Normal@gmail.com",
+  "clave": "clave-incorrecta"
+}
+
+### Login como administrador sembrado (esperado: 200, guarda token en loginAdmin)
+# @name loginAdmin
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{
+  "correo": "Gabriel.Echenique@cubes.cl",
+  "clave": "admin1234"
+}
+
+### Login como usuario normal sembrado (esperado: 200, guarda token en loginNormal)
+# @name loginNormal
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{
+  "correo": "U.Normal@gmail.com",
+  "clave": "12345678"
+}
+
+### Consultar usuario actual sin token (esperado: 401)
+GET {{api}}/auth/yo
+
+### Consultar usuario actual con token alterado (esperado: 401)
+GET {{api}}/auth/yo
+Authorization: Bearer token.falso.invalido
+
+### Consultar usuario actual con token válido (esperado: 200, sin claveHash)
+GET {{api}}/auth/yo
+Authorization: Bearer {{loginNormal.response.body.data.token}}
+
+### Alias de compatibilidad Entrega 2: GET /api/sesion (esperado: 200)
+GET {{api}}/sesion
+Authorization: Bearer {{loginNormal.response.body.data.token}}
+
+### Cerrar sesión con token válido (esperado: 204 sin cuerpo)
+POST {{api}}/auth/logout
+Authorization: Bearer {{loginNormal.response.body.data.token}}
+
+# ==========================================================
+# 2. PELÍCULAS (CRUD)
+# ==========================================================
+
+### Listar todas las películas (esperado: 200)
+GET {{api}}/peliculas
+
+### Obtener una película existente (esperado: 200)
+GET {{api}}/peliculas/1
+
+### Obtener película con ID mal formado (esperado: 400)
+GET {{api}}/peliculas/abc
+
+### Obtener película con ID inexistente (esperado: 404)
+GET {{api}}/peliculas/9999
+
+### Crear película sin token (esperado: 401)
+POST {{api}}/peliculas
+Content-Type: application/json
+
+{
+  "titulo": "Sin sesión"
+}
+
+### Crear película con usuario normal sin rol admin (esperado: 403)
+POST {{api}}/peliculas
+Authorization: Bearer {{loginNormal.response.body.data.token}}
+Content-Type: application/json
+
+{
+  "titulo": "Intento sin permiso",
+  "director": "Alguien",
+  "anio": 2024,
+  "genero": "Drama",
+  "calificacion": 7,
+  "sinopsis": "Texto",
+  "poster": "https://ejemplo.com/poster.jpg"
+}
+
+### Crear película como admin con datos inválidos (esperado: 422 con errores por campo)
+POST {{api}}/peliculas
+Authorization: Bearer {{loginAdmin.response.body.data.token}}
+Content-Type: application/json
+
+{
+  "titulo": "",
+  "director": "",
+  "anio": 1800,
+  "genero": "",
+  "calificacion": 15,
+  "sinopsis": "",
+  "poster": ""
+}
+
+### Crear película temporal válida como admin (esperado: 201, guarda ID en crearPelicula)
+# @name crearPelicula
+POST {{api}}/peliculas
+Authorization: Bearer {{loginAdmin.response.body.data.token}}
+Content-Type: application/json
+
+{
+  "titulo": "Película Temporal de Prueba",
+  "director": "Directora Prueba",
+  "anio": 2024,
+  "genero": "Ciencia Ficción",
+  "calificacion": 8.4,
+  "sinopsis": "Creada para probar POST, PUT y DELETE sin alterar las 10 originales.",
+  "poster": "https://ejemplo.com/poster-prueba.jpg"
+}
+
+### Actualizar la película temporal como admin (esperado: 200)
+PUT {{api}}/peliculas/{{crearPelicula.response.body.data.id}}
+Authorization: Bearer {{loginAdmin.response.body.data.token}}
+Content-Type: application/json
+
+{
+  "titulo": "Película Temporal Editada",
+  "director": "Directora Prueba",
+  "anio": 2025,
+  "genero": "Drama",
+  "calificacion": 9.0,
+  "sinopsis": "Sinopsis actualizada en la prueba PUT.",
+  "poster": "https://ejemplo.com/poster-editado.jpg"
+}
+
+### Eliminar la película temporal como admin (esperado: 204 sin cuerpo)
+DELETE {{api}}/peliculas/{{crearPelicula.response.body.data.id}}
+Authorization: Bearer {{loginAdmin.response.body.data.token}}
+
+### Comprobar que la película temporal ya no existe tras eliminarla (esperado: 404)
+GET {{api}}/peliculas/{{crearPelicula.response.body.data.id}}
+
+# ==========================================================
+# 3. ERRORES GLOBALES DE LA API
+# ==========================================================
+
+### Ruta inexistente (esperado: 404 JSON uniforme)
+GET {{api}}/ruta-que-no-existe
+
+### JSON mal formado (esperado: 400 sin botar el servidor)
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{ "correo": "roto"
+
+# ==========================================================
+# 4. LISTADOS REALES, GÉNEROS Y PAGINACIÓN
+# ==========================================================
+
+### Listar géneros únicos normalizados y ordenados (esperado: 200)
+GET {{api}}/generos
+
+### Buscar películas por título o director (esperado: 200, meta.total reducido)
+GET {{api}}/peliculas?busqueda=Sonic
+
+### Filtrar por género ignorando tildes/punto final y ordenar por calificación (esperado: 200)
+GET {{api}}/peliculas?genero=Ciencia%20Ficcion&orden=rating_desc
+
+### Paginación real en servidor: página 2 con límite 3 (esperado: 200, 3 items, meta.total=10)
+GET {{api}}/peliculas?orden=az&pagina=2&limite=3
+
+### Parámetros de consulta inválidos (esperado: 400)
+GET {{api}}/peliculas?pagina=0&limite=100
+
+### Orden desconocido (esperado: 400)
+GET {{api}}/peliculas?orden=invalido
+
+# ==========================================================
+# 5. RESEÑAS (CRUD, PERMISOS DE AUTORÍA Y RUTA ANIDADA)
+# ==========================================================
+
+### Listar todas las reseñas (esperado: 200, con campo "autor")
+GET {{api}}/resenas
+
+### Filtrar reseñas por peliculaId (esperado: 200)
+GET {{api}}/resenas?peliculaId=1
+
+### Ruta anidada: reseñas de una película existente (esperado: 200)
+GET {{api}}/peliculas/1/resenas
+
+### Ruta anidada: película inexistente (esperado: 404)
+GET {{api}}/peliculas/9999/resenas
+
+### Login de segundo usuario (Anton Ego) para probar 403 en reseña ajena (esperado: 200)
+# @name loginOtroUsuario
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{
+  "correo": "A.Ego@LaCritique.fr",
+  "clave": "12345678"
+}
+
+### Crear reseña sin token (esperado: 401)
+POST {{api}}/resenas
+Content-Type: application/json
+
+{
+  "peliculaId": 1,
+  "calificacion": 8,
+  "comentario": "Sin sesión"
+}
+
+### Crear reseña con datos inválidos (esperado: 422)
+POST {{api}}/resenas
+Authorization: Bearer {{loginNormal.response.body.data.token}}
+Content-Type: application/json
+
+{
+  "peliculaId": 1,
+  "calificacion": 15,
+  "comentario": ""
+}
+
+### Crear reseña en película inexistente (esperado: 404)
+POST {{api}}/resenas
+Authorization: Bearer {{loginNormal.response.body.data.token}}
+Content-Type: application/json
+
+{
+  "peliculaId": 9999,
+  "calificacion": 8,
+  "comentario": "No existe la película"
+}
+
+### Crear reseña válida como Usuario Normal; ignora autor falso del body (esperado: 201)
+# @name crearResena
+POST {{api}}/resenas
+Authorization: Bearer {{loginNormal.response.body.data.token}}
+Content-Type: application/json
+
+{
+  "peliculaId": 1,
+  "autor": "Anton Ego",
+  "calificacion": 8.5,
+  "comentario": "Reseña de prueba creada por Usuario Normal."
+}
+
+### Intentar editar reseña ajena con Anton Ego (esperado: 403)
+PUT {{api}}/resenas/{{crearResena.response.body.data.id}}
+Authorization: Bearer {{loginOtroUsuario.response.body.data.token}}
+Content-Type: application/json
+
+{
+  "calificacion": 1,
+  "comentario": "Intento de edición ajena"
+}
+
+### Editar la reseña con su propio autor (esperado: 200)
+PUT {{api}}/resenas/{{crearResena.response.body.data.id}}
+Authorization: Bearer {{loginNormal.response.body.data.token}}
+Content-Type: application/json
+
+{
+  "calificacion": 9.2,
+  "comentario": "Reseña editada por su autor."
+}
+
+### Intentar borrar reseña ajena con Anton Ego (esperado: 403)
+DELETE {{api}}/resenas/{{crearResena.response.body.data.id}}
+Authorization: Bearer {{loginOtroUsuario.response.body.data.token}}
+
+### Borrar la reseña con su autor o con admin (esperado: 204 sin cuerpo)
+DELETE {{api}}/resenas/{{crearResena.response.body.data.id}}
+Authorization: Bearer {{loginNormal.response.body.data.token}}
+
+### Verificar que la reseña eliminada ya no existe (esperado: 404)
+GET {{api}}/resenas/{{crearResena.response.body.data.id}}
+
+# [IA] fin

@@ -23,6 +23,12 @@ Este proyecto usó IA de forma consultiva, según la sección 10 de la pauta de 
 | 2026-11-11 | @absalom-e | Antigravity (Gemini) | Dashboard de reseñas del usuario en inicio | [2026-11-11_absalom-e_dashboard-resenas-usuario.md](2026-11-11_absalom-e_dashboard-resenas-usuario.md) |
 | 2026-12-09 | @tilin67-67 | ChatGPT (GPT-6.2 en alto) | Backend del Hito 1: servidor Express, variables de entorno y CORS | [2026-12-09_tilin67-67_hito1-backend.md](2026-12-09_tilin67-67_hito1-backend.md) |
 | 2026-12-09 | @tilin67-67 | ChatGPT (GPT-6.2 en alto) | Base de datos con Sequelize y SQLite: modelos, relaciones y script de siembra | [2026-12-09_tilin67-67_modelos-siembra.md](2026-12-09_tilin67-67_modelos-siembra.md) |
+| `backend/scripts/sembrar.js` | [2026-12-09_tilin67-67_modelos-siembra.md](2026-12-09_tilin67-67_modelos-siembra.md) |
+| 2026-12-10 | @absalom-e | Antigravity (Gemini) | Arquitectura por capas y manejo global de errores | [2026-12-10_absalom-e_arquitectura-errores.md](2026-12-10_absalom-e_arquitectura-errores.md) |
+| 2026-12-11 | @absalom-e | Antigravity (Gemini) | Autenticación con bcrypt, JWT, permisos y middleware autenticar | [2026-12-11_absalom-e_autenticacion-jwt.md](2026-12-11_absalom-e_autenticacion-jwt.md) |
+| 2026-12-11 | @absalom-e | Antigravity (Gemini) | CRUD de películas y validaciones en servidor | [2026-12-11_absalom-e_crud-peliculas.md](2026-12-11_absalom-e_crud-peliculas.md) |
+| 2026-12-11 | @absalom-e | Antigravity (Gemini) | Listados reales de películas (búsqueda, filtro, orden, paginación) y géneros | [2026-12-11_absalom-e_listados-generos.md](2026-12-11_absalom-e_listados-generos.md) |
+| 2026-12-11 | @absalom-e | Antigravity (Gemini) | CRUD de reseñas, permisos de autoría y ruta anidada | [2026-12-11_absalom-e_crud-resenas.md](2026-12-11_absalom-e_crud-resenas.md) |
 
 ## Archivos con código asistido por IA
 
@@ -63,4 +69,13 @@ Este proyecto usó IA de forma consultiva, según la sección 10 de la pauta de 
 | `backend/src/modelos/Pelicula.js` | [2026-12-09_tilin67-67_modelos-siembra.md](2026-12-09_tilin67-67_modelos-siembra.md) |
 | `backend/src/modelos/Resena.js` | [2026-12-09_tilin67-67_modelos-siembra.md](2026-12-09_tilin67-67_modelos-siembra.md) |
 | `backend/src/modelos/index.js` | [2026-12-09_tilin67-67_modelos-siembra.md](2026-12-09_tilin67-67_modelos-siembra.md) |
-| `backend/scripts/sembrar.js` | [2026-12-09_tilin67-67_modelos-siembra.md](2026-12-09_tilin67-67_modelos-siembra.md) |
+
+| `backend/src/middlewares/errores.js` | [2026-12-10_absalom-e_arquitectura-errores.md](2026-12-10_absalom-e_arquitectura-errores.md) |
+
+| `backend/src/middlewares/autenticar.js`, `backend/src/middlewares/permisos.js`, `backend/src/controladores/auth.js`, `backend/src/rutas/auth.js` , `backend/src/app.js` | [2026-12-11_absalom-e_autenticacion-jwt.md](2026-12-11_absalom-e_autenticacion-jwt.md) |
+
+| `backend/src/utils/validacion.js`, `backend/src/controladores/peliculas.js`, `backend/src/rutas/peliculas.js`, `backend/src/app.js` | [2026-12-11_absalom-e_crud-peliculas.md](2026-12-11_absalom-e_crud-peliculas.md) |
+
+| `backend/src/controladores/generos.js`, `backend/src/rutas/generos.js` , `backend/src/utils/validacion.js`, `backend/src/controladores/peliculas.js`, `backend/src/app.js` y `backend/peticiones.http` | [2026-12-11_absalom-e_listados-generos.md](2026-12-11_absalom-e_listados-generos.md) |
+
+| `backend/src/controladores/resenas.js`, `backend/src/rutas/resenas.js` , `backend/src/utils/validacion.js`, `backend/src/middlewares/permisos.js`, `backend/src/rutas/peliculas.js`, `backend/src/app.js` y `backend/peticiones.http` | [2026-12-11_absalom-e_crud-resenas.md](2026-12-11_absalom-e_crud-resenas.md) |
