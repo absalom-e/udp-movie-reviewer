@@ -1,5 +1,7 @@
 // <!--[IA] inicio · ia/2026-11-11_tilin67-67_sacaracceso-localstorage.md-->
-import { obtenerUsuario, logout } from '/js/api.js';
+// [IA] inicio · ia/2026-12-12_tilin67-67_integracion-auth-hito3.md
+import { verificarSesion, logout } from '/js/auth.js';
+// [IA] fin
 
 // Componente que controla el menú principal
 document.addEventListener('alpine:init', () => {
@@ -24,16 +26,22 @@ document.addEventListener('alpine:init', () => {
     usuario: null,
 
     // Se ejecuta al inicializar el componente
-    init() {
-      this.usuario = obtenerUsuario();
-    },
+    // [IA] inicio · ia/2026-12-12_tilin67-67_integracion-auth-hito3.md
+async init() {
+  const resultado = await verificarSesion();
+
+  this.usuario = resultado.ok ? resultado.data : null;
+},
+// [IA] fin
 
     // Cierra la sesión
-    cerrarSesion() {
-      logout();
-      this.usuario = null;
-      window.location.href = '/index.html';
-    },
+  // [IA] inicio · ia/2026-12-12_tilin67-67_integracion-auth-hito3.md
+async cerrarSesion() {
+  await logout();
+  this.usuario = null;
+  window.location.href = '/index.html';
+},
+// [IA] fin
 
     // Enlaces relacionados con la cuenta
     enlacesCuenta: [

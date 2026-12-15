@@ -79,7 +79,11 @@
 
     <!-- [IA] inicio · ia/2026-11-10_tilin67-67_resenas-crud.md -->
     <script type="module">
-      import { obtenerPeliculas, crearResena, obtenerUsuario } from '/js/api.js';
+      // [IA] inicio · ia/2026-12-12_tilin67-67_integracion-auth-hito3.md
+import { obtenerPeliculas } from '/js/api.js';
+import { crearResena } from '/js/resenas.js';
+import { obtenerUsuario } from '/js/auth.js';
+// [IA] fin
       import { mostrarToast } from '/js/toast.js';
 
       window.resenaApp = function () {

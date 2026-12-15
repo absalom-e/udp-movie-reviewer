@@ -7,7 +7,10 @@ import { Pelicula } from '../modelos/index.js';
 import { parsearId, validarPelicula } from '../utils/validacion.js';
 
 // [IA] inicio · ia/2026-12-11_absalom-e_listados-generos.md
-    normalizarGenero
+    
+// [IA] inicio · ia/2026-12-12_tilin67-67_integracion-http.md
+import { normalizarGenero } from '../utils/validacion.js';
+// [IA] fin
 // [IA] fin
 
 // [IA] inicio · ia/2026-12-11_absalom-e_listados-generos.md

@@ -31,7 +31,11 @@
    <!--[IA] inicio · ia/2026-11-11_tilin67-67_sacaracceso-localstorage.md-->
 <script type="module">
 
-import { obtenerUsuario, logout, obtenerPeliculas, obtenerResenas } from '/js/api.js';
+// [IA] inicio · ia/2026-12-12_tilin67-67_integracion-auth-hito3.md
+import { obtenerUsuario, logout } from '/js/auth.js';
+import { obtenerPeliculas } from '/js/api.js';
+import { obtenerResenas } from '/js/resenas.js';
+// [IA] fin
 
 window.obtenerUsuario = obtenerUsuario;
 
@@ -266,9 +270,11 @@ window.obtenerResenas = obtenerResenas;
       return;
     }
           
-    this.resenas = respuesta.data.filter(
-      r => r.autor.toLowerCase() === this.usuario.nombre.toLowerCase()
-    );
+   // [IA] inicio · ia/2026-12-12_tilin67-67_integracion-auth-hito3.md
+this.resenas = respuesta.data.filter(
+  r => r.autorId === this.usuario.id
+);
+// [IA] fin
     } catch (err) {
       this.error = 'No se pudieron cargar tus reseñas.';
     } finally {

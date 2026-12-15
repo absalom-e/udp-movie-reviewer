@@ -232,7 +232,7 @@
                   <div x-show="editandoId !== r.id">
                     <p class="m-0 mb-1 text-xs text-gray-500" x-text="r.fecha"></p>
                     <p class="m-0 mb-2" x-text="r.comentario"></p>
-                    <template x-if="r.autor === autorActual">
+                   <template x-if="r.autorId === autorActualId">
                       <div class="flex gap-2">
                         <button type="button" class="index" @click="empezarEdicion(r)">Editar</button>
                         <button type="button" class="index" @click="borrar(r)">Eliminar</button>
@@ -274,10 +274,15 @@
 
   <script type="module">
     // [IA] inicio · ia/2026-11-10_tilin67-67_resenas-crud.md
-    import {
-      obtenerPeliculas, obtenerGeneros,
-      obtenerResenas, actualizarResena, eliminarResena, obtenerUsuario
-    } from '/js/api.js';
+    // [IA] inicio · ia/2026-12-12_tilin67-67_integracion-auth-hito3.md
+import { obtenerPeliculas, obtenerGeneros } from '/js/api.js';
+import { obtenerUsuario } from '/js/auth.js';
+import {
+  obtenerResenas,
+  actualizarResena,
+  eliminarResena
+} from '/js/resenas.js';
+// [IA] fin
     import { mostrarToast } from '/js/toast.js';
 
     const POR_PAGINA = 6;
@@ -325,7 +330,7 @@
         editandoId: null,
         editCalificacion: '',
         editComentario: '',
-        autorActual: 'Usuario',
+       autorActualId: null,
 
         async abrirModal(p) {
           this.peliculaSel = p;
@@ -333,7 +338,7 @@
           this.abiertaId = null;
           this.editandoId = null;
           this.resenas = [];
-          this.autorActual = obtenerUsuario()?.nombre || 'Usuario';
+          this.autorActualId = obtenerUsuario()?.id ?? null;
           this.modalAbierto = true;
           await this.cargarResenas();
         },
