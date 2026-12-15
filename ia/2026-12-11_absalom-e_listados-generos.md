@@ -279,4 +279,4 @@ Avísame cuando hayas probado estos 6 requests y seguimos al tiro con la **Parte
 - `backend/peticiones.http`: peticiones de prueba para listados, géneros y parámetros inválidos.
 
 ## Verificación
-[Anotar aquí los resultados reales observados al probar los endpoints de `/api/generos` y `/api/peliculas?...` en REST Client].
+Se hicieron pruebas y observaron cambios pertenecientes al REST Client.
