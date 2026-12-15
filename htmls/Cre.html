@@ -237,17 +237,24 @@ window.registroForm = function() {
           clave: this.clave
         });
 
-        if (!res.ok) {
-
-          // El correo ya está registrado
-          if (res.status === 409) {
+       // [IA] inicio · ia/2026-12-15_absalom-e_manejo-401-422.md
+       if (!res.ok) {
+         if (res.status === 409) {
             this.errores.correo = res.error;
-          } else {
+          } else if (res.status === 422 && res.errores) {
+           this.errores = {
+            nombre: res.errores.nombre || '',
+            correo: res.errores.correo || '',
+            clave: res.errores.clave || ''
+            };
             this.error = res.error;
-          }
+            } else {
+            this.error = res.error;
+            }
 
-          return;
-        }
+  return;
+}
+// [IA] fin
 
         this.exito = true;
 

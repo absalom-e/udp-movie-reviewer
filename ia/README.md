@@ -28,8 +28,12 @@ Este proyecto usó IA de forma consultiva, según la sección 10 de la pauta de 
 | 2026-12-11 | @absalom-e | Antigravity (Gemini) | CRUD de películas y validaciones en servidor | [2026-12-11_absalom-e_crud-peliculas.md](2026-12-11_absalom-e_crud-peliculas.md) |
 | 2026-12-11 | @absalom-e | Antigravity (Gemini) | Listados reales de películas (búsqueda, filtro, orden, paginación) y géneros | [2026-12-11_absalom-e_listados-generos.md](2026-12-11_absalom-e_listados-generos.md) |
 | 2026-12-11 | @absalom-e | Antigravity (Gemini) | CRUD de reseñas, permisos de autoría y ruta anidada | [2026-12-11_absalom-e_crud-resenas.md](2026-12-11_absalom-e_crud-resenas.md) |
+| 2026-12-11 | @absalom-e | Antigravity (Gemini) | Colección de pruebas HTTP del backend (REST Client) | [2026-12-11_absalom-e_peticiones-http.md](2026-12-11_absalom-e_peticiones-http.md) |
 | 2026-12-12 | @tilin67-67 | ChatGPT (plan Plus) | Hito 3: diagnóstico de main, corrección de la importación de normalizarGenero y revisión del contrato de autenticación | [2026-12-12_tilin67-67_integracion-http.md](2026-12-12_tilin67-67_integracion-http.md) |
 | 2026-12-12 | @tilin67-67 | ChatGPT (plan Plus) | Hito 3: conexión del frontend con el backend real (auth.js, proxy de Vite, login, registro, menú y reseñas con JWT) | [2026-12-12_tilin67-67_integracion-auth-hito3.md](2026-12-12_tilin67-67_integracion-auth-hito3.md) |
+| 2026-12-14 | @absalom-e | Antigravity (Gemini) | Integración HTTP de películas, géneros y paginación en el frontend | [2026-12-14_absalom-e_integracion-peliculas-generos.md](2026-12-14_absalom-e_integracion-peliculas-generos.md) |
+| 2026-12-15 | @absalom-e | Antigravity (Gemini) | Manejo de sesión expirada (401) y errores de validación por campo (422) | [2026-12-15_absalom-e_manejo-401-422.md](2026-12-15_absalom-e_manejo-401-422.md) |
+| 2026-12-15 | @absalom-e | Antigravity (Gemini) | Unificación y limpieza de la capa de servicios HTTP | [2026-12-15_absalom-e_unificar-servicios.md](2026-12-15_absalom-e_unificar-servicios.md) |
  
 ## Archivos con código asistido por IA
  
@@ -85,4 +89,8 @@ Este proyecto usó IA de forma consultiva, según la sección 10 de la pauta de 
  
 | `backend/src/controladores/generos.js`, `backend/src/rutas/generos.js` , `backend/src/utils/validacion.js`, `backend/src/controladores/peliculas.js`, `backend/src/app.js` y `backend/peticiones.http` | [2026-12-11_absalom-e_listados-generos.md](2026-12-11_absalom-e_listados-generos.md) |
  
-| `backend/src/controladores/resenas.js`, `backend/src/rutas/resenas.js` , `backend/src/utils/validacion.js`, `backend/src/middlewares/permisos.js`, `backend/src/rutas/peliculas.js`, `backend/src/app.js` y `backend/peticiones.http` | [2026-12-11_absalom-e_crud-resenas.md](2026-12-11_absalom-e_crud-resenas.md) 
+| `backend/src/controladores/resenas.js`, `backend/src/rutas/resenas.js` , `backend/src/utils/validacion.js`, `backend/src/middlewares/permisos.js`, `backend/src/rutas/peliculas.js`, `backend/src/app.js` y `backend/peticiones.http` | [2026-12-11_absalom-e_crud-resenas.md](2026-12-11_absalom-e_crud-resenas.md)
+| `backend/peticiones.http` | [2026-12-11_absalom-e_peticiones-http.md](2026-12-11_absalom-e_peticiones-http.md) |
+| `.env.example`, `js/api.js`, `htmls/catalogo.html`, `htmls/resena.html` | [2026-12-14_absalom-e_integracion-peliculas-generos.md](2026-12-14_absalom-e_integracion-peliculas-generos.md) |
+| `js/auth.js`, `js/resenas.js`, `htmls/Se.html`, `htmls/Cre.html`, `htmls/resena.html`, `htmls/catalogo.html` | [2026-12-15_absalom-e_manejo-401-422.md](2026-12-15_absalom-e_manejo-401-422.md) |
+| `js/http.js`, `js/auth.js`, `js/resenas.js`, `js/api.js`, `index.html` | [2026-12-15_absalom-e_unificar-servicios.md](2026-12-15_absalom-e_unificar-servicios.md) | 

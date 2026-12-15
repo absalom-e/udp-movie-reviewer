@@ -106,7 +106,7 @@
 
     <!-- [IA] inicio · ia/2026-11-10_tilin67-67_resenas-crud.md -->
     <div x-show="!cargando && !error && peliculas.length > 0" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6" style="margin-top: 25px; text-align: left;">
-      <template x-for="p in peliculasVisibles" :key="p.id">
+      <template x-for="p in peliculas" :key="p.id">
         <div style="border: 1px solid #ccc; border-radius: 4px; padding: 12px; background: white; display: flex; flex-direction: column; justify-content: space-between;">
           <div
             class="cursor-pointer"
@@ -133,13 +133,14 @@
       </template>
     </div>
 
-    <div x-show="!cargando && !error && visibles < peliculas.length" style="margin-top: 25px;">
-      <button class="index" @click="verMas()">Ver más películas</button>
-      <p style="font-size: 13px; color: #666;">
-        Mostrando <span x-text="peliculasVisibles.length"></span> de <span x-text="peliculas.length"></span>
-      </p>
-    </div>
-    <!-- [IA] fin -->
+    <!-- [IA] inicio · ia/2026-12-14_absalom-e_integracion-peliculas-generos.md -->
+<div x-show="!cargando && !error && peliculas.length < total" style="margin-top: 25px;">
+  <button class="index" @click="verMas()" :disabled="cargandoMas" x-text="cargandoMas ? 'Cargando...' : 'Ver más películas'"></button>
+  <p style="font-size: 13px; color: #666;">
+    Mostrando <span x-text="peliculas.length"></span> de <span x-text="total"></span>
+  </p>
+</div>
+<!-- [IA] fin -->
 
   </main>
 
@@ -240,19 +241,25 @@
                     </template>
                   </div>
 
-                  <!-- Editar -->
-                  <form x-show="editandoId === r.id" @submit.prevent="guardarEdicion(r)" class="flex flex-col gap-2">
-                    <label class="text-xs" :for="'cal-' + r.id">Calificación (0 a 10)</label>
-                    <input :id="'cal-' + r.id" type="number" min="0" max="10" step="0.1" required
-                           x-model.number="editCalificacion" class="border border-sky-400 rounded px-2 py-1">
-                    <label class="text-xs" :for="'com-' + r.id">Comentario</label>
-                    <textarea :id="'com-' + r.id" rows="3" required
-                              x-model="editComentario" class="border border-sky-400 rounded px-2 py-1"></textarea>
-                    <div class="flex gap-2">
-                      <button type="submit" class="index">Guardar</button>
-                      <button type="button" class="index" @click="editandoId = null">Cancelar</button>
-                    </div>
-                  </form>
+<!-- Editar -->
+<!-- [IA] inicio · ia/2026-12-15_absalom-e_manejo-401-422.md -->
+<form x-show="editandoId === r.id" novalidate @submit.prevent="guardarEdicion(r)" class="flex flex-col gap-2">
+  <label class="text-xs" :for="'cal-' + r.id">Calificación (0 a 10)</label>
+  <input :id="'cal-' + r.id" type="number" min="0" max="10" step="0.1" required
+         x-model.number="editCalificacion" class="border border-sky-400 rounded px-2 py-1">
+  <p x-show="editErrores.calificacion" x-text="editErrores.calificacion" role="alert" class="text-xs text-red-600 m-0"></p>
+
+  <label class="text-xs" :for="'com-' + r.id">Comentario</label>
+  <textarea :id="'com-' + r.id" rows="3" required
+            x-model="editComentario" class="border border-sky-400 rounded px-2 py-1"></textarea>
+  <p x-show="editErrores.comentario" x-text="editErrores.comentario" role="alert" class="text-xs text-red-600 m-0"></p>
+
+  <div class="flex gap-2">
+    <button type="submit" class="index">Guardar</button>
+    <button type="button" class="index" @click="editandoId = null">Cancelar</button>
+  </div>
+</form>
+<!-- [IA] fin -->
 
                 </div>
               </div>
@@ -311,13 +318,35 @@ import {
 
         // [IA] inicio · ia/2026-11-10_tilin67-67_resenas-crud.md
         // Carga incremental
-        visibles: POR_PAGINA,
-        get peliculasVisibles() {
-          return this.peliculas.slice(0, this.visibles);
-        },
-        verMas() {
-          this.visibles += POR_PAGINA;
-        },
+        // [IA] inicio · ia/2026-12-14_absalom-e_integracion-peliculas-generos.md
+pagina: 1,
+total: 0,
+cargandoMas: false,
+
+async verMas() {
+  if (this.cargandoMas || this.peliculas.length >= this.total) return;
+  this.cargandoMas = true;
+
+  const siguiente = this.pagina + 1;
+  const res = await obtenerPeliculas({
+    busqueda: this.busqueda,
+    genero: this.genero,
+    orden: this.orden,
+    pagina: siguiente,
+    limite: POR_PAGINA
+  });
+
+  if (res.ok) {
+    this.peliculas.push(...res.data);
+    this.pagina = siguiente;
+    this.total = res.meta?.total ?? this.peliculas.length;
+  } else {
+    mostrarToast(res.error || 'No se pudieron cargar más películas.', 'error');
+  }
+
+  this.cargandoMas = false;
+},
+// [IA] fin
 
         // Modal, pestañas y acordeón
         modalAbierto: false,
@@ -330,6 +359,7 @@ import {
         editandoId: null,
         editCalificacion: '',
         editComentario: '',
+        editErrores: { calificacion: '', comentario: '' },
        autorActualId: null,
 
         async abrirModal(p) {
@@ -368,36 +398,66 @@ import {
           this.editandoId = r.id;
           this.editCalificacion = r.calificacion;
           this.editComentario = r.comentario;
+          this.editErrores = { calificacion: '', comentario: '' };
         },
 
-        async guardarEdicion(r) {
-          if (this.editComentario.trim() === '') {
-            mostrarToast('El comentario no puede estar vacío.', 'error');
-            return;
-          }
-          const res = await actualizarResena(r.id, {
-            calificacion: this.editCalificacion,
-            comentario: this.editComentario.trim()
-          });
-          if (res.ok) {
-            this.editandoId = null;
-            await this.cargarResenas();
-            mostrarToast('Reseña actualizada.');
-          } else {
-            mostrarToast(res.error, 'error');
-          }
-        },
+       // [IA] inicio · ia/2026-12-15_absalom-e_manejo-401-422.md
+async guardarEdicion(r) {
+  this.editErrores = { calificacion: '', comentario: '' };
 
-        async borrar(r) {
-          if (!confirm('¿Eliminar esta reseña?')) return;
-          const res = await eliminarResena(r.id);
-          if (res.ok) {
-            await this.cargarResenas();
-            mostrarToast('Reseña eliminada.');
-          } else {
-            mostrarToast(res.error, 'error');
-          }
-        },
+  const res = await actualizarResena(r.id, {
+    calificacion: this.editCalificacion,
+    comentario: this.editComentario.trim()
+  });
+
+  if (res.ok) {
+    this.editandoId = null;
+    await this.cargarResenas();
+    mostrarToast('Reseña actualizada.');
+    return;
+  }
+
+  if (res.status === 401) {
+    this.autorActualId = null;
+    mostrarToast(res.error || 'Tu sesión expiró. Inicia sesión nuevamente.', 'error');
+    setTimeout(() => {
+      window.location.href = '/htmls/Se.html?expirada=1';
+    }, 800);
+    return;
+  }
+
+  if (res.status === 422 && res.errores) {
+    this.editErrores = {
+      calificacion: res.errores.calificacion || '',
+      comentario: res.errores.comentario || ''
+    };
+  }
+
+  mostrarToast(res.error || 'No se pudo actualizar la reseña.', 'error');
+},
+
+async borrar(r) {
+  if (!confirm('¿Eliminar esta reseña?')) return;
+  const res = await eliminarResena(r.id);
+
+  if (res.ok) {
+    await this.cargarResenas();
+    mostrarToast('Reseña eliminada.');
+    return;
+  }
+
+  if (res.status === 401) {
+    this.autorActualId = null;
+    mostrarToast(res.error || 'Tu sesión expiró. Inicia sesión nuevamente.', 'error');
+    setTimeout(() => {
+      window.location.href = '/htmls/Se.html?expirada=1';
+    }, 800);
+    return;
+  }
+
+  mostrarToast(res.error || 'No se pudo eliminar la reseña.', 'error');
+},
+// [IA] fin
         // [IA] fin
         // [IA] inicio · ia/2026-11-10_tilin67-67_capa-servicios.md
         limpiar() {
@@ -407,26 +467,32 @@ import {
           this.cargar();
         },
         // [IA] fin
-        async cargar() {
-          this.cargando = true;
-          this.error = null;
-          this.visibles = POR_PAGINA;
+        // [IA] inicio · ia/2026-12-14_absalom-e_integracion-peliculas-generos.md
+async cargar() {
+  this.cargando = true;
+  this.error = null;
+  this.pagina = 1;
+  this.total = 0;
 
-          const res = await obtenerPeliculas({
-            busqueda: this.busqueda,
-            genero: this.genero,
-            orden: this.orden
-          });
+  const res = await obtenerPeliculas({
+    busqueda: this.busqueda,
+    genero: this.genero,
+    orden: this.orden,
+    pagina: 1,
+    limite: POR_PAGINA
+  });
 
-          if (res.ok) {
-            this.peliculas = res.data;
-          } else {
-            this.error = res.error;
-            this.peliculas = [];
-          }
+  if (res.ok) {
+    this.peliculas = res.data;
+    this.total = res.meta?.total ?? res.data.length;
+  } else {
+    this.error = res.error;
+    this.peliculas = [];
+  }
 
-          this.cargando = false;
-        }
+  this.cargando = false;
+}
+// [IA] fin
       };
     };
   </script>

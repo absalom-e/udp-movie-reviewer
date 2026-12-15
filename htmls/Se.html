@@ -140,6 +140,14 @@ window.loginForm = function() {
       clave: ''
     },
 
+    // [IA] inicio · ia/2026-12-15_absalom-e_manejo-401-422.md
+init() {
+  if (new URLSearchParams(location.search).get('expirada') === '1') {
+    this.error = 'Tu sesión expiró. Inicia sesión nuevamente.';
+  }
+},
+// [IA] fin
+
     // Comprueba las reglas HTML de un campo
     validarCampo(campo) {
 
@@ -207,6 +215,13 @@ window.loginForm = function() {
           window.location.href = '../index.html';
           return;
         }
+
+        // [IA] inicio · ia/2026-12-15_absalom-e_manejo-401-422.md
+       if (res.status === 422 && res.errores) {
+           this.errores.mail = res.errores.correo || '';
+           this.errores.clave = res.errores.clave || ''; 
+       }
+        // [IA] fin
 
         // Error de autenticación, no de formato
         this.error = res.error;

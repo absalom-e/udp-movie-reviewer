@@ -446,4 +446,4 @@ Cuando pruebes todo esto me cuentas cómo te fue, y si ya está todo andando pas
 - `backend/peticiones.http`: pruebas completas de reseñas y permisos de autoría.
 
 ## Verificación
-[Anotar aquí los resultados reales observados al probar los endpoints de `/api/resenas` y `/api/peliculas/:id/resenas` en REST Client].
+Se hicieron pruebas y observaron cambios en REST Client para asegurar el correcto funcionamiento.

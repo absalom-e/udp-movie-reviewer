@@ -358,4 +358,4 @@ Cuando lo pruebes me avisas cómo te fue, y en el **Paso 4** armamos `backend/pe
 - `backend/src/app.js`: montaje de `rutasPeliculas` en `/api/peliculas`.
 
 ## Verificación
-[Anotar aquí los resultados reales observados al probar los endpoints de /api/peliculas en Codespaces / REST Client: 200, 201, 204, 400, 401, 403, 404 y 422].
+Se hicieron pruebas y observaciones en REST Client para los codigos: 200, 201, 204, 400, 401, 403, 404 y 422. Asegurando el correcto funcionamiento del codigo.

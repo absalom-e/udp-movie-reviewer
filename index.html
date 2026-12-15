@@ -31,19 +31,21 @@
    <!--[IA] inicio · ia/2026-11-11_tilin67-67_sacaracceso-localstorage.md-->
 <script type="module">
 
-// [IA] inicio · ia/2026-12-12_tilin67-67_integracion-auth-hito3.md
-import { obtenerUsuario, logout } from '/js/auth.js';
-import { obtenerPeliculas } from '/js/api.js';
-import { obtenerResenas } from '/js/resenas.js';
-// [IA] fin
+// [IA] inicio · ia/2026-12-15_absalom-e_unificar-servicios.md
+import {
+  obtenerUsuario,
+  verificarSesion,
+  logout,
+  obtenerPeliculas,
+  obtenerResenas
+} from '/js/api.js';
 
 window.obtenerUsuario = obtenerUsuario;
-
+window.verificarSesion = verificarSesion;
 window.logout = logout;
-
 window.obtenerPeliculas = obtenerPeliculas;
-
 window.obtenerResenas = obtenerResenas;
+// [IA] fin
 
 </script>
 <!-- [IA] fin -->
@@ -258,7 +260,10 @@ window.obtenerResenas = obtenerResenas;
     cargando: true,
     error: '',
     async init() {
-      this.usuario = window.obtenerUsuario();
+      // [IA] inicio · ia/2026-12-15_absalom-e_unificar-servicios.md
+         const sesion = await window.verificarSesion();
+         this.usuario = sesion.ok ? sesion.data : null;
+      // [IA] fin
     if (!this.usuario) {
       this.cargando = false;
       return;
