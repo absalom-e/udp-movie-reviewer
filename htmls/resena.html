@@ -104,7 +104,9 @@ async init() {
            return;  
           }
 
-          const res = await obtenerPeliculas({ orden: 'az' });
+          // [IA] inicio · ia/2026-12-14_absalom-e_integracion-peliculas-generos.md
+          const res = await obtenerPeliculas({ orden: 'az', limite: 50 });
+          // [IA] fin
           if (!res.ok) {
           mostrarToast(res.error, 'error');
           return;
