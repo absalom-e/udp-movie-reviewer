@@ -1,64 +1,9 @@
 // [IA] inicio · ia/2026-12-14_absalom-e_integracion-peliculas-generos.md
+// [IA] inicio · ia/2026-12-15_absalom-e_unificar-servicios.md
+import { solicitar } from './http.js';
 import * as auth from './auth.js';
 import * as resenas from './resenas.js';
 
-const API_MODO = import.meta.env?.VITE_API_MODO || 'http';
-const API_URL = (import.meta.env?.VITE_API_URL || '/api').replace(/\/+$/, '');
-
-async function solicitar(ruta) {
-  if (API_MODO !== 'http') {
-    return {
-      ok: false,
-      status: 500,
-      error: 'Configura VITE_API_MODO=http para usar el backend.'
-    };
-  }
-
-  try {
-    const respuesta = await fetch(`${API_URL}${ruta}`, {
-      headers: { Accept: 'application/json' }
-    });
-
-    let cuerpo = null;
-    const texto = await respuesta.text();
-
-    if (texto) {
-      try {
-        cuerpo = JSON.parse(texto);
-      } catch {
-        return {
-          ok: false,
-          status: respuesta.status,
-          error: 'El servidor devolvió una respuesta no válida.'
-        };
-      }
-    }
-
-    if (!respuesta.ok) {
-      return {
-        ok: false,
-        status: respuesta.status,
-        error: cuerpo?.error || `Error del servidor (${respuesta.status}).`,
-        errores: cuerpo?.errores || null
-      };
-    }
-
-    return {
-      ok: true,
-      status: respuesta.status,
-      data: cuerpo?.data ?? null,
-      meta: cuerpo?.meta ?? null
-    };
-  } catch {
-    return {
-      ok: false,
-      status: 0,
-      error: 'No se pudo conectar con el servidor.'
-    };
-  }
-}
-
-// ---------- Películas y géneros ----------
 export async function obtenerPeliculas({
   busqueda = '',
   genero = '',
@@ -86,7 +31,6 @@ export async function obtenerGeneros() {
   return solicitar('/generos');
 }
 
-// Re-exportaciones para conservar compatibilidad sin duplicar lógica
 export const {
   obtenerResenas,
   crearResena,
@@ -95,10 +39,13 @@ export const {
 } = resenas;
 
 export const {
+  obtenerToken,
+  limpiarSesion,
   registrarUsuario,
   login,
   obtenerUsuario,
   verificarSesion,
   logout
 } = auth;
+// [IA] fin
 // [IA] fin

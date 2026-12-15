@@ -241,19 +241,25 @@
                     </template>
                   </div>
 
-                  <!-- Editar -->
-                  <form x-show="editandoId === r.id" @submit.prevent="guardarEdicion(r)" class="flex flex-col gap-2">
-                    <label class="text-xs" :for="'cal-' + r.id">Calificación (0 a 10)</label>
-                    <input :id="'cal-' + r.id" type="number" min="0" max="10" step="0.1" required
-                           x-model.number="editCalificacion" class="border border-sky-400 rounded px-2 py-1">
-                    <label class="text-xs" :for="'com-' + r.id">Comentario</label>
-                    <textarea :id="'com-' + r.id" rows="3" required
-                              x-model="editComentario" class="border border-sky-400 rounded px-2 py-1"></textarea>
-                    <div class="flex gap-2">
-                      <button type="submit" class="index">Guardar</button>
-                      <button type="button" class="index" @click="editandoId = null">Cancelar</button>
-                    </div>
-                  </form>
+<!-- Editar -->
+<!-- [IA] inicio · ia/2026-12-15_absalom-e_manejo-401-422.md -->
+<form x-show="editandoId === r.id" novalidate @submit.prevent="guardarEdicion(r)" class="flex flex-col gap-2">
+  <label class="text-xs" :for="'cal-' + r.id">Calificación (0 a 10)</label>
+  <input :id="'cal-' + r.id" type="number" min="0" max="10" step="0.1" required
+         x-model.number="editCalificacion" class="border border-sky-400 rounded px-2 py-1">
+  <p x-show="editErrores.calificacion" x-text="editErrores.calificacion" role="alert" class="text-xs text-red-600 m-0"></p>
+
+  <label class="text-xs" :for="'com-' + r.id">Comentario</label>
+  <textarea :id="'com-' + r.id" rows="3" required
+            x-model="editComentario" class="border border-sky-400 rounded px-2 py-1"></textarea>
+  <p x-show="editErrores.comentario" x-text="editErrores.comentario" role="alert" class="text-xs text-red-600 m-0"></p>
+
+  <div class="flex gap-2">
+    <button type="submit" class="index">Guardar</button>
+    <button type="button" class="index" @click="editandoId = null">Cancelar</button>
+  </div>
+</form>
+<!-- [IA] fin -->
 
                 </div>
               </div>
@@ -353,6 +359,7 @@ async verMas() {
         editandoId: null,
         editCalificacion: '',
         editComentario: '',
+        editErrores: { calificacion: '', comentario: '' },
        autorActualId: null,
 
         async abrirModal(p) {
@@ -391,36 +398,66 @@ async verMas() {
           this.editandoId = r.id;
           this.editCalificacion = r.calificacion;
           this.editComentario = r.comentario;
+          this.editErrores = { calificacion: '', comentario: '' };
         },
 
-        async guardarEdicion(r) {
-          if (this.editComentario.trim() === '') {
-            mostrarToast('El comentario no puede estar vacío.', 'error');
-            return;
-          }
-          const res = await actualizarResena(r.id, {
-            calificacion: this.editCalificacion,
-            comentario: this.editComentario.trim()
-          });
-          if (res.ok) {
-            this.editandoId = null;
-            await this.cargarResenas();
-            mostrarToast('Reseña actualizada.');
-          } else {
-            mostrarToast(res.error, 'error');
-          }
-        },
+       // [IA] inicio · ia/2026-12-15_absalom-e_manejo-401-422.md
+async guardarEdicion(r) {
+  this.editErrores = { calificacion: '', comentario: '' };
 
-        async borrar(r) {
-          if (!confirm('¿Eliminar esta reseña?')) return;
-          const res = await eliminarResena(r.id);
-          if (res.ok) {
-            await this.cargarResenas();
-            mostrarToast('Reseña eliminada.');
-          } else {
-            mostrarToast(res.error, 'error');
-          }
-        },
+  const res = await actualizarResena(r.id, {
+    calificacion: this.editCalificacion,
+    comentario: this.editComentario.trim()
+  });
+
+  if (res.ok) {
+    this.editandoId = null;
+    await this.cargarResenas();
+    mostrarToast('Reseña actualizada.');
+    return;
+  }
+
+  if (res.status === 401) {
+    this.autorActualId = null;
+    mostrarToast(res.error || 'Tu sesión expiró. Inicia sesión nuevamente.', 'error');
+    setTimeout(() => {
+      window.location.href = '/htmls/Se.html?expirada=1';
+    }, 800);
+    return;
+  }
+
+  if (res.status === 422 && res.errores) {
+    this.editErrores = {
+      calificacion: res.errores.calificacion || '',
+      comentario: res.errores.comentario || ''
+    };
+  }
+
+  mostrarToast(res.error || 'No se pudo actualizar la reseña.', 'error');
+},
+
+async borrar(r) {
+  if (!confirm('¿Eliminar esta reseña?')) return;
+  const res = await eliminarResena(r.id);
+
+  if (res.ok) {
+    await this.cargarResenas();
+    mostrarToast('Reseña eliminada.');
+    return;
+  }
+
+  if (res.status === 401) {
+    this.autorActualId = null;
+    mostrarToast(res.error || 'Tu sesión expiró. Inicia sesión nuevamente.', 'error');
+    setTimeout(() => {
+      window.location.href = '/htmls/Se.html?expirada=1';
+    }, 800);
+    return;
+  }
+
+  mostrarToast(res.error || 'No se pudo eliminar la reseña.', 'error');
+},
+// [IA] fin
         // [IA] fin
         // [IA] inicio · ia/2026-11-10_tilin67-67_capa-servicios.md
         limpiar() {

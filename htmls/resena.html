@@ -34,7 +34,7 @@
     <h1>Crear reseña</h1>
 
     <!-- [IA] inicio · ia/2026-11-10_tilin67-67_resenas-crud.md -->
-    <form id="form-resena" @submit.prevent="enviar()">
+    <form id="form-resena" novalidate @submit.prevent="enviar()">
 
       <div class="nombre-pelicula">
         <label for="pelicula">Película:</label>
@@ -82,70 +82,93 @@
       // [IA] inicio · ia/2026-12-12_tilin67-67_integracion-auth-hito3.md
 import { obtenerPeliculas } from '/js/api.js';
 import { crearResena } from '/js/resenas.js';
-import { obtenerUsuario } from '/js/auth.js';
+import { obtenerUsuario, verificarSesion } from '/js/auth.js';
 // [IA] fin
       import { mostrarToast } from '/js/toast.js';
 
-      window.resenaApp = function () {
-        return {
-          peliculas: [],
-          peliculaId: '',
-          calificacion: '',
-          comentario: '',
-          enviando: false,
 
-async init() {
-         const usuario = obtenerUsuario();
-          if (!usuario) {
-          mostrarToast('Debes iniciar sesión para escribir una reseña.', 'error');
-          setTimeout(() => {
-          window.location.href = 'Se.html';
-          }, 600); 
-           return;  
-          }
+// [IA] inicio · ia/2026-12-15_absalom-e_manejo-401-422.md
+      // [IA] inicio · ia/2026-12-15_absalom-e_manejo-401-422.md
+window.resenaApp = function () {
+  return {
+    peliculas: [],
+    peliculaId: '',
+    calificacion: '',
+    comentario: '',
+    enviando: false,
+    errores: {
+      peliculaId: '',
+      calificacion: '',
+      comentario: ''
+    },
 
-          // [IA] inicio · ia/2026-12-14_absalom-e_integracion-peliculas-generos.md
-          const res = await obtenerPeliculas({ orden: 'az', limite: 50 });
-          // [IA] fin
-          if (!res.ok) {
-          mostrarToast(res.error, 'error');
-          return;
-          }
-          this.peliculas = res.data;
+    async init() {
+      const sesion = await verificarSesion();
+      if (!sesion.ok) {
+        const msg = sesion.status === 401 && sesion.error !== 'No hay una sesión iniciada.'
+          ? sesion.error
+          : 'Debes iniciar sesión para escribir una reseña.';
+        mostrarToast(msg, 'error');
+        setTimeout(() => {
+          window.location.href = sesion.status === 401 ? '/htmls/Se.html?expirada=1' : '/htmls/Se.html';
+        }, 700);
+        return;
+      }
 
-          const idUrl = Number(new URLSearchParams(location.search).get('peliculaId'));
-          if (idUrl) {
-               await this.$nextTick();
-               this.peliculaId = idUrl;
-          }
-},
+      const res = await obtenerPeliculas({ orden: 'az', limite: 50 });
+      if (!res.ok) {
+        mostrarToast(res.error, 'error');
+        return;
+      }
+      this.peliculas = res.data;
 
-          async enviar() {
-            if (this.comentario.trim() === '') {
-              mostrarToast('Escribe tu reseña antes de enviar.', 'error');
-              return;
-            }
-            this.enviando = true;
-            const usuario = obtenerUsuario();
+      const idUrl = Number(new URLSearchParams(location.search).get('peliculaId'));
+      if (idUrl) {
+        await this.$nextTick();
+        this.peliculaId = idUrl;
+      }
+    },
 
-            const res = await crearResena({
-              peliculaId: this.peliculaId,
-              autor: usuario ? usuario.nombre : 'Usuario',
-              calificacion: this.calificacion,
-              comentario: this.comentario.trim()
-            });
+    async enviar() {
+      this.errores = { peliculaId: '', calificacion: '', comentario: '' };
+      this.enviando = true;
 
-            this.enviando = false;
-            if (res.ok) {
-              this.comentario = '';
-              this.calificacion = '';
-              mostrarToast('¡Reseña publicada!');
-            } else {
-              mostrarToast(res.error || 'No se pudo enviar la reseña.', 'error');
-            }
-          }
+      const res = await crearResena({
+        peliculaId: this.peliculaId,
+        calificacion: this.calificacion,
+        comentario: this.comentario.trim()
+      });
+
+      this.enviando = false;
+
+      if (res.ok) {
+        this.comentario = '';
+        this.calificacion = '';
+        mostrarToast('¡Reseña publicada!');
+        return;
+      }
+
+      if (res.status === 401) {
+        mostrarToast(res.error || 'Tu sesión expiró. Inicia sesión nuevamente.', 'error');
+        setTimeout(() => {
+          window.location.href = '/htmls/Se.html?expirada=1';
+        }, 700);
+        return;
+      }
+
+      if (res.status === 422 && res.errores) {
+        this.errores = {
+          peliculaId: res.errores.peliculaId || '',
+          calificacion: res.errores.calificacion || '',
+          comentario: res.errores.comentario || ''
         };
-      };
+      }
+
+      mostrarToast(res.error || 'No se pudo enviar la reseña.', 'error');
+    }
+  };
+};
+// [IA] fin
     </script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <!-- [IA] fin -->
